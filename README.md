@@ -1,0 +1,2 @@
+# autoOCS
+Operational combat series
