@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Build output, screenshots, logs, temporary files
+build/
+*.log
+test-out.txt
+*.tmp
+__pycache__/
+*.pyc
+
+# Official game assets: never redistribute these
+OCS_The_Third_Winter_1_15/
+OCS_The_Third_Winter_1_15.zip
+*.vmod
+*.vsav
+*.pdf
+OCS4.3.txt
+
+# Local saves and editor/OS noise
+saves/
+*.save.json
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local-only development material (not part of the distributed build)
+docs/
+plan.md
+final.md
+tsconfig.json
+engine/README.md
+engine/test/
+web/README.md
+web/engine-demo.html
+web/engine-demo.js
+data/units/
+tools/*.py
+tools/*_smoke.js

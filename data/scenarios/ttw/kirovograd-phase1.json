@@ -1,0 +1,61 @@
+{
+  "id": "ttw-kirovograd-phase1",
+  "title": "TTW SO11 Kirovograd - Phase 1 engine slice",
+  "titleId": "ttw",
+  "mapId": "ttw-main-d",
+  "firstSide": "soviet",
+  "startTurn": 1,
+  "supplyRange": 2,
+  "supplySources": {
+    "soviet": ["D15.18"],
+    "axis": ["D17.20"]
+  },
+  "templates": [
+    {
+      "id": "sov-rifle-297",
+      "name": "297 Rifle Division",
+      "side": "soviet",
+      "type": "infantry",
+      "attack": 4,
+      "defense": 4,
+      "movementAllowance": 4,
+      "steps": 3
+    },
+    {
+      "id": "sov-mech-18",
+      "name": "18 Mechanized Corps",
+      "side": "soviet",
+      "type": "mech",
+      "attack": 5,
+      "defense": 4,
+      "movementAllowance": 5,
+      "steps": 3
+    },
+    {
+      "id": "axis-inf-167",
+      "name": "167 Infantry Division",
+      "side": "axis",
+      "type": "infantry",
+      "attack": 4,
+      "defense": 5,
+      "movementAllowance": 4,
+      "steps": 3
+    },
+    {
+      "id": "axis-armor-11",
+      "name": "11 Panzer Division",
+      "side": "axis",
+      "type": "armor",
+      "attack": 6,
+      "defense": 5,
+      "movementAllowance": 6,
+      "steps": 3
+    }
+  ],
+  "setup": [
+    { "unitId": "sov-297", "templateId": "sov-rifle-297", "hex": "D15.20", "mode": "movement" },
+    { "unitId": "sov-18-mech", "templateId": "sov-mech-18", "hex": "D16.20", "mode": "combat" },
+    { "unitId": "axis-167", "templateId": "axis-inf-167", "hex": "D16.21", "mode": "combat" },
+    { "unitId": "axis-11-panzer", "templateId": "axis-armor-11", "hex": "D17.20", "mode": "movement" }
+  ]
+}

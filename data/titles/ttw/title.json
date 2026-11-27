@@ -1,0 +1,85 @@
+{
+  "id": "ttw",
+  "name": "The Third Winter",
+  "rulesetId": "ocs-4.3",
+  "assets": {
+    "unitImageRoot": "../OCS_The_Third_Winter_1_15/images/",
+    "backFaceSuffix": "B",
+    "stepLoss": {
+      "root": "../OCS_The_Third_Winter_1_15/images/",
+      "pattern": "steploss {level} {suffix}.png",
+      "bySide": {
+        "soviet": "A",
+        "axis": "X"
+      }
+    },
+    "markers": {
+      "dg": "./assets/markers/dg-{side}.png",
+      "reserve": "./assets/markers/reserve-{side}.png"
+    },
+    "supplyFace": {
+      "root": "../OCS_The_Third_Winter_1_15/images/",
+      "pattern": "misc_SP-{n}.png"
+    }
+  },
+  "sideLabels": {
+    "soviet": "苏联",
+    "axis": "轴心"
+  },
+  "rules": {
+    "id": "ttw",
+    "air": {
+      "enabled": true,
+      "commandRequired": true,
+      "airHqRange": { "axis": 60, "soviet": 15 },
+      "airHqStandoff": { "axis": 10, "soviet": 5 },
+      "airHqMoveTownsOnly": true,
+      "lowAltitudeSides": ["axis"],
+      "airdropSides": ["soviet"],
+      "airdropDrmBySide": { "soviet": -2 },
+      "airArmyCooperation": true,
+      "airHqSupplyDrop": {
+        "enabled": true,
+        "sides": ["axis"],
+        "spAtAirbase": 2,
+        "spElsewhere": 1
+      },
+      "frontStatus": {
+        "enabled": true,
+        "sides": ["soviet"],
+        "phase": "reinforcement",
+        "minTurns": 3
+      }
+    },
+    "weather": {
+      "flight": {
+        "dice": 2,
+        "byGround": {
+          "dry": { "normal": [2, 9], "limited": [10, 11], "noFlight": [12, 12] },
+          "mud": { "normal": [2, 7], "limited": [8, 9], "noFlight": [10, 12] },
+          "freeze": { "normal": [2, 4], "limited": [5, 8], "noFlight": [9, 12] },
+          "thaw": { "noFlight": [2, 12] }
+        },
+        "limitedPhases": ["movement"],
+        "limitedForbidsHipShoot": true
+      },
+      "ground": {
+        "zeroMA": ["thaw"],
+        "noConstruction": ["mud"],
+        "airRefitHalf": ["mud", "freeze"]
+      }
+    },
+    "combat": {
+      "antiTank": true,
+      "defenderTerrainChoice": true,
+      "flakByNationality": { "German": 1, "Soviet": 2 },
+      "mountainArBonus": 1,
+      "multiStepBarrageScaling": true,
+      "artilleryDefenseFromRe": true
+    },
+    "transport": {
+      "displacementChoice": true
+    },
+    "unitModes": ["combat", "movement", "reserve", "strategic"]
+  }
+}

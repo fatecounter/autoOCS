@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>autoOCS Phase 2 Demo — The Third Winter SO11</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css?v=phase2-ui36">
+</head>
+<body class="menu-open">
+  <div id="startMenu" class="start-menu">
+    <div class="start-card">
+      <div class="start-logo">autoOCS</div>
+      <p class="start-sub">The Third Winter · OCS 4.3</p>
+
+      <div id="startHome" class="start-screen">
+        <h2>主菜单</h2>
+        <div class="start-actions">
+          <button id="menuContinue" class="hidden">继续游戏</button>
+          <button data-menu-action="new">新建游戏</button>
+          <button data-menu-action="load">加载存档</button>
+          <button data-menu-action="settings">设置</button>
+          <button data-menu-action="exit">退出</button>
+        </div>
+      </div>
+
+      <div id="startNew" class="start-screen hidden">
+        <h2>新建游戏</h2>
+        <div class="start-section-title">选择剧本</div>
+        <div id="scenarioList" class="scenario-list empty">正在读取剧本…</div>
+        <div class="start-section-title">游玩模式</div>
+        <div id="playModeList" class="play-mode-list">
+          <button data-play-mode="solo" class="active">Solo 单人</button>
+          <button data-play-mode="online" disabled>联网（未开放）</button>
+          <button data-play-mode="ai" disabled>AI（未开放）</button>
+        </div>
+        <div class="buttons">
+          <button id="startGameBtn" disabled>开始游戏</button>
+          <button data-start-back>返回</button>
+        </div>
+      </div>
+
+      <div id="startLoad" class="start-screen hidden">
+        <h2>加载存档</h2>
+        <div id="saveList" class="save-list empty">暂无本地存档。</div>
+        <p class="hint">存档保存在当前浏览器的 localStorage 中，换浏览器或清除站点数据会丢失。</p>
+        <div class="buttons">
+          <button data-start-back>返回</button>
+        </div>
+      </div>
+
+      <div id="startSettings" class="start-screen hidden">
+        <h2>设置</h2>
+        <label class="settings-row">
+          <input type="checkbox" id="settingShowGrid">
+          <span>新游戏默认显示六角格</span>
+        </label>
+        <label class="settings-row">
+          <input type="checkbox" id="settingConfirmEndPhase">
+          <span>结束阶段前二次确认</span>
+        </label>
+        <label class="settings-row">
+          <input type="checkbox" id="settingAutoSave">
+          <span>每次结束阶段后自动存档</span>
+        </label>
+        <div class="buttons">
+          <button id="applySettings">保存设置</button>
+          <button data-start-back>返回</button>
+        </div>
+      </div>
+
+      <p id="startError" class="start-error hidden"></p>
+    </div>
+  </div>
+
+  <div id="saveDialog" class="modal hidden">
+    <div class="modal-card">
+      <h3>保存游戏</h3>
+      <label class="save-name-row">存档名称
+        <input id="saveName" type="text" maxlength="40">
+      </label>
+      <div class="buttons">
+        <button id="confirmSave">保存到本地</button>
+        <button id="cancelSave">取消</button>
+      </div>
+      <div class="start-section-title">已有存档</div>
+      <div id="saveDialogList" class="save-list empty">暂无本地存档。</div>
+    </div>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <header>
+        <div class="brand">autoOCS</div>
+        <h1 id="sessionTitle">Phase 2 真实剧本桥接 Demo</h1>
+        <p id="sessionSubtitle">The Third Winter · SO11 Kirovograd</p>
+        <div class="game-session-buttons">
+          <button id="saveGameBtn">保存游戏</button>
+          <button id="mainMenuBtn">主菜单</button>
+        </div>
+      </header>
+
+      <section class="stats">
+        <div><span id="unitTotal">—</span><label>已导入对象</label></div>
+        <div><span id="mapTotal">—</span><label>Main Map</label></div>
+        <div><span id="axisTotal">—</span><label id="axisTotalLabel">Axis</label></div>
+        <div><span id="sovietTotal">—</span><label id="sovietTotalLabel">Soviet</label></div>
+      </section>
+
+      <section class="panel engine-panel">
+        <h2>规则引擎</h2>
+        <dl class="engine-status">
+          <dt>状态</dt><dd id="engineStatus" class="bad">未连接</dd>
+          <dt>阵营</dt><dd id="engineSide">—</dd>
+          <dt>回合方</dt><dd id="engineTurnSide">—</dd>
+          <dt>阶段</dt><dd id="enginePhase">—</dd>
+          <dt>回合</dt><dd id="engineTurn">—</dd>
+        </dl>
+        <p id="phaseHint" class="hint">—</p>
+        <div class="buttons">
+          <button id="endPhase" disabled>结束当前阶段</button>
+        </div>
+        <div class="overstack-status">
+          <strong>堆叠</strong>
+          <span id="overstackStatus">—</span>
+        </div>
+        <div class="buttons">
+          <button id="refreshOverstack">检查超叠</button>
+          <button id="dismissOverstack" disabled>自动解除超叠</button>
+        </div>
+        <div class="combat-status">
+          <strong>战斗</strong>
+          <span id="combatStatus">—</span>
+        </div>
+        <p class="hint">战斗阶段按住 Shift 多选单位，右键敌方堆叠 → 选双方领导单位（AR）→ 立即结算；战果、撤退方向与逐单位推进在右侧栏处理。选中炮兵后点“炮兵射击”，右键射程内敌方堆叠即可射击。</p>
+        <div id="combatList" class="combat-list empty">本回合暂无战斗。</div>
+        <p class="hint">移动合法性由本地规则引擎结算；Unknown/Solo 标记不参与引擎。移动允许临时超叠，结束阶段前必须解除到 10 RE 以内。已移动算子会加阴影。</p>
+      </section>
+
+      <section class="panel">
+        <h2>地图控制</h2>
+        <div class="buttons">
+          <button id="zoomIn">放大</button>
+          <button id="zoomOut">缩小</button>
+          <button id="resetView">回到战区</button>
+          <button id="toggleGrid" class="active">隐藏六角格</button>
+          <button id="toggleZoc">ZOC：关闭</button>
+          <button id="toggleSupply">补给线：关闭</button>
+          <button id="toggleSupplyRange">抽象补给范围：关闭</button>
+          <button id="toggleDumps" class="active">SP 堆：显示</button>
+        </div>
+        <p class="hint">拖拽平移；滚轮缩放。移动为多格最小 MP 寻路（含 TEC/道路/河流），堆叠按最小 MA 一起移动。补给线按 OCS 12.3/12.6/13.3c 寻路，含铁路源与停靠格；橙色虚线为铁路补给路径，断补单位会显示红框。</p>
+      </section>
+
+      <section class="panel">
+        <h2>行动日志</h2>
+        <div id="log" class="log"></div>
+      </section>
+
+      <footer>
+        本页仅自用验证格式，不分发官方素材。即时战斗、战果选择、撤退、逐单位推进、预备/反应/进击阶段、炮兵射击/设施射击、补给线、铁路源/停靠格/轨距转换、SP 具象补给、空军基地降级与空军任务已接入；铁路运力与滑翔机仍待实现。
+      </footer>
+    </aside>
+
+    <main id="viewport">
+      <div id="world">
+        <img id="mapImage" draggable="false"
+             src="../OCS_The_Third_Winter_1_15/images/4-Map-Composite-Final.png"
+             alt="The Third Winter main map">
+        <svg id="gridSvg" viewBox="0 0 11815 7590" aria-hidden="true"></svg>
+        <div id="dumpsLayer"></div>
+        <div id="airbasesLayer"></div>
+        <div id="airHqsLayer"></div>
+        <div id="unitsLayer"></div>
+      </div>
+    </main>
+
+    <aside class="rightbar">
+      <section class="panel" id="selectionPanel">
+        <h2>选中单位</h2>
+        <div id="selectionEmpty" class="empty">左键点击地图上的单位或堆叠。</div>
+        <div id="selectionDetails" class="hidden">
+          <div id="unitImageBox"></div>
+          <dl>
+            <dt>名称</dt><dd id="unitName"></dd>
+            <dt>阵营</dt><dd id="unitSide"></dd>
+            <dt>国籍</dt><dd id="unitNationality">—</dd>
+            <dt>兵力</dt><dd id="unitSteps">—</dd>
+            <dt>战斗力</dt><dd id="unitCombat">—</dd>
+            <dt>素质</dt><dd id="unitAr">—</dd>
+            <dt>移动力</dt><dd id="unitMa">—</dd>
+            <dt>移动类型</dt><dd id="unitMoveType">—</dd>
+            <dt>炮兵射击</dt><dd id="unitBarrage">—</dd>
+            <dt>空战 / 空射</dt><dd id="unitAirValues">—</dd>
+            <dt>航程 / 基地</dt><dd id="unitAirRange">—</dd>
+            <dt>补给</dt><dd id="unitSupply">—</dd>
+            <dt>加油</dt><dd id="unitFuel">—</dd>
+            <dt>工事等级</dt><dd id="unitFortLevel">—</dd>
+            <dt>本格设施</dt><dd id="unitFacility">—</dd>
+            <dt>损失标记</dt><dd id="unitStepLoss">—</dd>
+            <dt>状态</dt><dd id="unitFlags">—</dd>
+            <dt>模式</dt>
+            <dd>
+              <select id="unitModeSelect" class="mode-select">
+                <option value="combat">战斗模式</option>
+                <option value="movement">运动模式</option>
+              </select>
+            </dd>
+          </dl>
+          <div class="buttons">
+            <button id="moveMode" class="active">范围显示：开启</button>
+            <button id="barrageModeBtn">炮兵射击</button>
+            <button id="breakoutBtn">尝试突围</button>
+            <button id="buildFortBtn">建造/升级工事</button>
+            <button id="demolishFortBtn">降级工事</button>
+            <button id="railRepairBtn">铁路轨距转换</button>
+            <button id="downgradeAirbaseBtn">降级空军基地</button>
+            <button id="selectAllStack">全选堆叠</button>
+            <button id="hexReserveBtn">整格转预备</button>
+            <button id="clearSelectionBtn">取消选择</button>
+          </div>
+          <div id="spSupplyPanel" class="sp-supply-panel hidden">
+            <strong>具象补给（SP）</strong>
+            <div id="spSupplyBody" class="hint"></div>
+          </div>
+          <div id="transportPanel" class="sp-supply-panel hidden">
+            <strong>运输点数 / 载货</strong>
+            <div id="transportBody" class="hint"></div>
+          </div>
+          <div id="dumpActionPanel" class="sp-supply-panel hidden">
+            <strong>补给堆销毁（12.11a）</strong>
+            <div id="dumpActionBody" class="hint"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>堆叠 / 已选单位</h2>
+        <p class="hint">点击条目加选/取消该单位；勾选集合即移动/突袭/进攻的参与者。</p>
+        <div id="stackList" class="stack-list empty">无选中格。</div>
+      </section>
+
+      <section class="panel" id="reinforcementPanel">
+        <h2>增援抵达</h2>
+        <p id="reinforcementSummary" class="hint">暂无待抵达增援。</p>
+        <div id="reinforcementList" class="reinforcement-list empty">无待放置增援。</div>
+      </section>
+
+      <section class="panel" id="airPanel">
+        <h2>空军</h2>
+        <p id="airSummary" class="hint">选择己方活跃飞机后，选择任务并右键目标格。</p>
+        <div id="airBaseList" class="air-base-list empty">暂无空军基地。</div>
+        <div class="air-command-panel">
+          <strong>空军指挥部</strong>
+          <div id="airHqList" class="air-base-list empty">暂无空军 HQ。</div>
+        </div>
+        <div id="airMissionButtons" class="buttons air-mission-buttons">
+          <button data-air-mission="strike">空中射击</button>
+          <button data-air-mission="hipShoot">低空扫射</button>
+          <button data-air-mission="sweep">战机扫荡</button>
+          <button data-air-mission="trainbusting">运输破坏</button>
+          <button data-air-mission="transport">空运</button>
+          <button data-air-mission="drop">空投</button>
+          <button data-air-mission="transfer">基地转移</button>
+          <button id="airBuildBtn">建造/升级基地</button>
+          <button id="airClearMode">清除空军模式</button>
+        </div>
+        <div class="air-command-panel">
+          <strong>空投预计划</strong>
+          <label class="choice-check">
+            <span>执行回合</span>
+            <input id="airdropTurn" type="number" min="1" step="1" value="0">
+          </label>
+          <div class="buttons">
+            <button id="airPlanDropBtn">计划选中的伞兵</button>
+          </div>
+          <div id="airdropPlanList" class="airdrop-plan-list hint">无空投计划。</div>
+        </div>
+        <div id="airCargoPanel" class="air-cargo-panel hidden">
+          <label>空运/空投货物（T，4T = 1SP）
+            <input id="airCargoSp" type="number" min="0" step="1" value="0">
+          </label>
+          <div id="airCargoUnits" class="air-cargo-units"></div>
+          <label id="airReturnBaseRow" class="hidden">空运降落后基地（OCS 21.12a）
+            <select id="airReturnBase">
+              <option value="">返回原基地</option>
+            </select>
+          </label>
+        </div>
+        <label class="choice-check">
+          <input type="checkbox" id="showPatrolZones">
+          <span>显示巡逻区（PZ）</span>
+        </label>
+        <div id="airMissionHint" class="hint"></div>
+      </section>
+
+      <section class="panel hidden" id="attackPrepPanel">
+        <h2>战斗准备 · 领导单位</h2>
+        <div id="attackPrepSummary" class="hint"></div>
+        <div id="attackSupplySummary" class="hint"></div>
+        <label class="choice-check">
+          <input type="checkbox" id="defenderRefusesSupply">
+          <span>守方放弃战斗补给（防守值减半，不消耗 SP）</span>
+        </label>
+        <div id="attackPrepBody" class="combat-choice-body"></div>
+        <div class="buttons">
+          <button id="confirmAttackPrep" class="active">结算战斗</button>
+          <button id="cancelAttackPrep">取消</button>
+        </div>
+      </section>
+
+      <section class="panel hidden" id="barragePrepPanel">
+        <h2>炮兵射击</h2>
+        <div id="barragePrepSummary" class="hint"></div>
+        <label class="choice-check">
+          <span>目标类型</span>
+          <select id="barrageTargetType">
+            <option value="combat">战斗单位</option>
+            <option value="airbase">空军基地</option>
+            <option value="port">港口</option>
+          </select>
+        </label>
+        <div id="barragePrepBody" class="combat-choice-body"></div>
+        <div class="buttons">
+          <button id="confirmBarrage" class="active">开炮</button>
+          <button id="cancelBarrage">取消</button>
+        </div>
+      </section>
+
+      <section class="panel hidden" id="combatChoicePanel">
+        <h2>战果选择</h2>
+        <div id="combatChoiceSummary" class="hint"></div>
+        <div id="combatChoiceBody" class="combat-choice-body"></div>
+        <label class="choice-check">
+          <input type="checkbox" id="autoRetreat">
+          <span>自动撤退（自动选择首个合法方向）</span>
+        </label>
+        <div class="buttons">
+          <button id="confirmCombatChoice" class="active">确认战果</button>
+          <button id="autoCombatChoice">自动（损失优先）</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>操作提示</h2>
+        <p class="hint">左键选堆叠，再点同一格轮流单选；右键目的地=最小消耗移动。移动阶段可切换战斗/运动/预备模式；预备单位在反应/进击阶段右键可释放。反应阶段只能由已释放预备单位突袭。战斗/进击阶段 Shift+左键多格加选，右键敌方堆叠后选择双方领导单位再结算；撤退时点击地图紫色格选择方向。炮兵射击消耗战斗补给并可能造成 DG/损失。空军射击在战斗阶段射击环节执行；移动阶段只保留低空扫射/扫荡/运输/转移。增援阶段点击绿色高亮抵达格放置增援。</p>
+      </section>
+    </aside>
+  </div>
+
+  <div id="modeMenu" class="mode-menu hidden" role="menu"></div>
+  <div id="dumpAllocPopover" class="dump-alloc-popover hidden"></div>
+  <script src="./data/kirovograd-units.js"></script>
+  <script src="./main.js?v=phase2-ui36"></script>
+</body>
+</html>
+

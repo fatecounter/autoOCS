@@ -1,0 +1,13 @@
+{
+  "name": "autoocs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Web-based OCS (Operational Combat Series) rules engine and play platform",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "start": "node --experimental-strip-types tools/engine-server.ts",
+    "engine-server": "node --experimental-strip-types tools/engine-server.ts"
+  }
+}

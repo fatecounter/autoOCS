@@ -1,0 +1,44 @@
+{
+  "source": "OCS_The_Third_Winter_1_15/images/TEC - TTW.jpg (transcribed)",
+  "notes": [
+    "P = prohibited; All = all MP; (#) affects attackers only; O/T = other terrain in hex",
+    "minor/major river are hexside costs added to target hex terrain",
+    "road/rail override movement cost when moving along them",
+    "combat multipliers in parentheses affect attackers only",
+    "Dnepr: ferry or blown bridge hexside only; max 2 RE per hexside per phase"
+  ],
+  "movement": {
+    "open":        { "dry": { "track": 1, "truck": 1, "leg": 1 }, "freeze": { "track": 1, "truck": 1, "leg": 1 }, "mud": { "track": 3, "truck": 8, "leg": 2 } },
+    "hills":       { "dry": { "track": 1, "truck": 2, "leg": 1 }, "freeze": { "track": 1, "truck": 2, "leg": 1 }, "mud": { "track": 2, "truck": 6, "leg": 1 } },
+    "lightWoods":  { "dry": { "track": 2, "truck": 3, "leg": 1 }, "freeze": { "track": 2, "truck": 3, "leg": 1 }, "mud": { "track": 6, "truck": "All", "leg": 2 } },
+    "heavyWoods":  { "dry": { "track": 3, "truck": 4, "leg": 2 }, "freeze": { "track": 3, "truck": 4, "leg": 2 }, "mud": { "track": "All", "truck": "All", "leg": 2 } },
+    "rough":       { "dry": { "track": 3, "truck": 5, "leg": 2 }, "freeze": { "track": 3, "truck": 5, "leg": 2 }, "mud": { "track": 4, "truck": 6, "leg": 2 } },
+    "mountain":    { "dry": { "track": "P", "truck": "P", "leg": "All" }, "freeze": { "track": "P", "truck": "P", "leg": "All" }, "mud": { "track": "P", "truck": "P", "leg": "All" } },
+    "swamp":       { "dry": { "track": "P", "truck": "P", "leg": 3 }, "freeze": { "track": 5, "truck": 6, "leg": 3 }, "mud": { "track": "P", "truck": "P", "leg": 4 } },
+    "village":     { "dry": "OT", "freeze": "OT", "mud": "OT" },
+    "city":        { "dry": { "track": 1, "truck": 1, "leg": 1 }, "freeze": { "track": 1, "truck": 1, "leg": 1 }, "mud": { "track": 1, "truck": 1, "leg": 1 } },
+    "majorCity":   { "dry": { "track": 1, "truck": 1, "leg": 1 }, "freeze": { "track": 1, "truck": 1, "leg": 1 }, "mud": { "track": 1, "truck": 1, "leg": 1 } },
+    "blocked":     { "dry": { "track": "P", "truck": "P", "leg": "P" }, "freeze": { "track": "P", "truck": "P", "leg": "P" }, "mud": { "track": "P", "truck": "P", "leg": "P" } },
+    "dnepr":       { "dry": { "track": "P", "truck": "P", "leg": "P" }, "freeze": { "track": "P", "truck": "P", "leg": "All" }, "mud": { "track": "P", "truck": "P", "leg": "All" } },
+    "road":        { "dry": { "track": 0.5, "truck": 0.5, "leg": 0.5 }, "freeze": { "track": 0.5, "truck": 0.5, "leg": 0.5 }, "mud": { "track": 1, "truck": 2, "leg": 1 } },
+    "rail":        { "dry": { "track": 1, "truck": 1, "leg": 1 }, "freeze": { "track": 1, "truck": 1, "leg": 1 }, "mud": { "track": 1, "truck": 4, "leg": 1 } },
+    "minorRiver":  { "dry": { "track": 3, "truck": 5, "leg": 1 }, "freeze": { "track": 2, "truck": 3, "leg": 0 }, "mud": { "track": 3, "truck": 5, "leg": 1 } },
+    "majorRiver":  { "dry": { "track": "P", "truck": "P", "leg": "All" }, "freeze": { "track": 4, "truck": 6, "leg": 2 }, "mud": { "track": "P", "truck": "P", "leg": "All" } }
+  },
+  "combat": {
+    "open":       { "class": "open",           "armor": 2, "mech": 2, "other": 1, "armorAttackerOnly": true, "mechAttackerOnly": true },
+    "hills":      { "class": "close",          "armor": 1, "mech": 1, "other": 1 },
+    "lightWoods": { "class": "close",          "armor": 1, "mech": 1, "other": 1 },
+    "heavyWoods": { "class": "close",          "armor": 0.5, "mech": 1, "other": 1 },
+    "rough":      { "class": "veryClose",      "armor": 0.5, "mech": 0.5, "other": 1, "armorAttackerOnly": true, "mechAttackerOnly": true },
+    "mountain":   { "class": "extremelyClose", "armor": 0.333, "mech": 0.5, "other": 1, "mechAttackerOnly": true },
+    "swamp":      { "class": "veryClose",      "armor": 0.5, "mech": 0.5, "other": 1 },
+    "village":    { "class": "close",          "armor": 1, "mech": 1, "other": 1 },
+    "city":       { "class": "veryClose",      "armor": 0.5, "mech": 0.5, "other": 1, "mechAttackerOnly": true },
+    "majorCity":  { "class": "extremelyClose", "armor": 0.333, "mech": 0.5, "other": 1, "mechAttackerOnly": true },
+    "blocked":    { "class": "OT",             "armor": 0.25, "mech": 0.25, "other": 0.25, "armorAttackerOnly": true, "mechAttackerOnly": true, "otherAttackerOnly": true },
+    "dnepr":      { "class": "OT",             "armor": 0.25, "mech": 0.25, "other": 0.25, "armorAttackerOnly": true, "mechAttackerOnly": true, "otherAttackerOnly": true },
+    "minorRiver": { "class": "OT",             "armor": 0.5, "mech": 0.5, "other": 0.5, "armorAttackerOnly": true, "mechAttackerOnly": true },
+    "majorRiver": { "class": "OT",             "armor": 0.25, "mech": 0.5, "other": 0.5, "armorAttackerOnly": true, "mechAttackerOnly": true, "otherAttackerOnly": true }
+  }
+}
