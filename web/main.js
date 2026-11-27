@@ -2734,6 +2734,11 @@
     });
     actions.append(all, none);
     group.appendChild(actions);
+
+    const limitHint = document.createElement("div");
+    limitHint.className = "hint";
+    limitHint.textContent = "推进单位合计不得超过该格堆叠上限；选中的单位会获得本阶段已移动标记。";
+    group.appendChild(limitHint);
     return group;
   }
 
@@ -2812,7 +2817,15 @@
       }
     }
     const confirm = document.getElementById("confirmCombatChoice");
-    if (confirm) confirm.disabled = !canSubmitCombatChoice(pending);
+    if (confirm) {
+      confirm.disabled = !canSubmitCombatChoice(pending);
+      if (pending.stage === "advance") {
+        const count = (state.combatChoice.advanceUnitIds || []).length;
+        confirm.textContent = count ? `确认推进（${count} 个单位）` : "不推进，结束战斗";
+      } else {
+        confirm.textContent = "确认战果";
+      }
+    }
     updateEngineStatus();
   }
 
@@ -3657,15 +3670,19 @@
           }
         }
       }
-      payload.advanceUnitIds = auto
-        ? [...(pending.advanceEligibleUnitIds || [])]
-        : [...(state.combatChoice.advanceUnitIds || [])];
-      payload.advance = payload.advanceUnitIds.length > 0;
+      // Never send `advance` here: the engine opens the advance step after
+      // these options are applied. Sending `false` would silently skip
+      // advance-after-combat, and auto-selecting units would bypass the
+      // player's "which units advance" decision.
     } else {
-      payload.advanceUnitIds = auto
-        ? [...(pending.advanceEligibleUnitIds || [])]
-        : [...(state.combatChoice.advanceUnitIds || [])];
-      payload.advance = payload.advanceUnitIds.length > 0;
+      if (auto) {
+        payload.advance = true;
+        const eligible = pending.advanceEligibleUnitIds || [];
+        if (eligible.length) payload.advanceUnitIds = [...eligible];
+      } else {
+        payload.advanceUnitIds = [...(state.combatChoice.advanceUnitIds || [])];
+        payload.advance = payload.advanceUnitIds.length > 0;
+      }
     }
 
     state.combatBusy = true;
